@@ -1,0 +1,106 @@
+{
+  "entities": {
+    "Project": {
+      "title": "Project",
+      "description": "A freelance portfolio project document",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier of the project"
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the work"
+        },
+        "description": {
+          "type": "string",
+          "description": "Short summary of the work"
+        },
+        "longDescription": {
+          "type": "string",
+          "description": "In-depth case study description"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Web", "Mobile", "Branding", "Other"]
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL or DataURL representing the project preview card"
+        },
+        "client": {
+          "type": "string",
+          "description": "Name of the client"
+        },
+        "year": {
+          "type": "string",
+          "description": "Calendar year of creation"
+        },
+        "services": {
+          "type": "array",
+          "description": "Specific deliverables or technologies applied"
+        },
+        "projectUrl": {
+          "type": "string",
+          "description": "Optional live preview link"
+        },
+        "createdAt": {
+          "type": "number",
+          "description": "Timestamp of record upload"
+        }
+      },
+      "required": ["id", "title", "description", "category", "imageUrl", "year", "services", "createdAt"]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "A client contact message / inquiry document",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier of the message"
+        },
+        "name": {
+          "type": "string",
+          "description": "Full name of the contact person"
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the sender"
+        },
+        "company": {
+          "type": "string",
+          "description": "Organization name if applicable"
+        },
+        "budget": {
+          "type": "string",
+          "description": "Estimated budget bracket"
+        },
+        "message": {
+          "type": "string",
+          "description": "Detailed text payload"
+        },
+        "createdAt": {
+          "type": "number",
+          "description": "Creation timestamp"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["unread", "read", "archived"]
+        }
+      },
+      "required": ["id", "name", "email", "message", "createdAt", "status"]
+    }
+  },
+  "firestore": {
+    "projects/{projectId}": {
+      "schema": "Project",
+      "description": "Editable portfolio projects uploaded by the freelancer"
+    },
+    "inquiries/{inquiryId}": {
+      "schema": "Inquiry",
+      "description": "Direct inquiries left by prospective clients"
+    }
+  }
+}

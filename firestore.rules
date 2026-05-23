@@ -1,0 +1,84 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Project Validation Helpers
+    function isValidProject(data) {
+      return data.keys().hasAll(['id', 'title', 'description', 'category', 'imageUrl', 'year', 'services', 'createdAt'])
+        && data.keys().size() <= 11 // Allow optional client, longDescription, projectUrl
+        && data.id is string && data.id.size() <= 128
+        && data.title is string && data.title.size() <= 150
+        && data.description is string && data.description.size() <= 400
+        && data.category is string && (data.category == 'Web' || data.category == 'Mobile' || data.category == 'Branding' || data.category == 'Other')
+        && data.imageUrl is string && data.imageUrl.size() <= 1048576 // Base64 safe limit 1MB
+        && data.year is string && data.year.size() <= 10
+        && data.services is list && data.services.size() <= 15
+        && data.createdAt is int;
+    }
+
+    // Inquiry Validation Helpers
+    function isValidInquiry(data) {
+      return data.keys().hasAll(['id', 'name', 'email', 'message', 'createdAt', 'status'])
+        && data.keys().size() <= 8 // Allow optional company, budget
+        && data.id is string && data.id.size() <= 128
+        && data.name is string && data.name.size() <= 150
+        && data.email is string && data.email.size() <= 200 && data.email.matches('^[^@]+@[^@]+\\.[^@]+$')
+        && data.message is string && data.message.size() <= 5000
+        && data.status is string && (data.status == 'unread' || data.status == 'read' || data.status == 'archived')
+        && data.createdAt is int;
+    }
+
+    // Projects collection: Everyone can read and list, only authenticated users (freelancer) can edit
+    match /projects/{projectId} {
+      allow read, list: if true;
+      allow create: if isSignedIn() 
+        && isValidId(projectId) 
+        && isValidProject(incoming())
+        && incoming().id == projectId;
+      
+      allow update: if isSignedIn()
+        && isValidId(projectId)
+        && isValidProject(incoming())
+        && incoming().id == existing().id;
+        
+      allow delete: if isSignedIn();
+    }
+
+    // Inquiries collection: Public can submit inquiries (create), but only authenticated users (freelancer) can view or manage them (pii protection)
+    match /inquiries/{inquiryId} {
+      allow create: if isValidId(inquiryId)
+        && isValidInquiry(incoming())
+        && incoming().id == inquiryId
+        && incoming().status == 'unread'; // Fresh submits start unread
+
+      allow read, list, delete: if isSignedIn();
+
+      allow update: if isSignedIn()
+        && isValidInquiry(incoming())
+        && incoming().id == existing().id
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status']); // Can only change status
+    }
+  }
+}

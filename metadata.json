@@ -1,0 +1,6 @@
+{
+  "name": "L.F.A fresh",
+  "description": "A premium e-commerce fruit boutique. Customers can browse fresh produce, citrus, tropical, and organic berries, manage a rich shopping cart, view nutrition data, and place orders. Store owners can manage inventory and track sales.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
